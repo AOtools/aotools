@@ -19,6 +19,10 @@ def ft_sh_phase_screen(r0, N, delta, L0, l0, FFT=None, seed=None):
     sub-harmonics to augment tip-tilt modes.
     (Schmidt 2010)
 
+    The FFT and subharmonic components take successive draws from one random
+    generator. A fixed integer seed remains reproducible, with different
+    subharmonic samples from versions that restarted the generator.
+
     .. note::
         The phase screen is returned as a 2d array, with each element representing the phase 
         change in **radians**. This means that to obtain the physical phase distortion in nanometres, 
@@ -31,8 +35,8 @@ def ft_sh_phase_screen(r0, N, delta, L0, l0, FFT=None, seed=None):
         delta (float): size in Metres of each pxl
         L0 (float): Size of outer-scale in metres
         l0 (float): inner scale in metres
-        seed (int, optional): seed for random number generator. If provided, 
-            allows for deterministic screens  
+        seed (int or numpy.random.Generator, optional): Seed or generator for
+            both components. An integer seed allows for deterministic screens.
 
     Returns:
         ndarray: numpy array representing phase screen in radians
@@ -41,7 +45,7 @@ def ft_sh_phase_screen(r0, N, delta, L0, l0, FFT=None, seed=None):
 
     D = N * delta
     # high-frequency screen from FFT method
-    phs_hi = ft_phase_screen(r0, N, delta, L0, l0, FFT, seed=seed)
+    phs_hi = ft_phase_screen(r0, N, delta, L0, l0, FFT, seed=R)
 
     # spatial grid [m]
     coords = numpy.arange(-N/2,N/2)*delta
